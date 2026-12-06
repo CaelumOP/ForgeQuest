@@ -1,6 +1,6 @@
 {
-  "versionCode": 43,
-  "versionName": "4.3.0",
-  "apk": "https://github.com/CaelumOP/ForgeQuest/releases/download/v4.3.0/ForgeQuest-v4.3.0.apk",
-  "notes": "• Find your starting point: a quick test of one move per push, pull, squat, hinge and core sets your first targets, with a harder or easier move suggested when one fits your gear, or an honest \"top level\" or \"easiest version\" when none does.\n• Smarter sets: Hard means progress and Failure means hold; after a failed or missed set the next sets adjust, with an Undo.\n• Plans fit you better: no-gear plans only use what you own, supersets and circuits, day warm-ups, a fat-loss split, and better reps, rest and order.\n• Live workout: a smooth wavy rest bar, a rest timer that survives the app being closed, and fewer buttons on each set.\n• Every exercise now has a picture, from open exercise image sets (credits in Settings).\n• Fixes: long holds and big rep counts give sensible targets, records and charts use one capped max estimate, and warm-ups no longer count toward recovery."
+  "versionCode": 44,
+  "versionName": "4.3.1",
+  "apk": "https://github.com/CaelumOP/ForgeQuest/releases/download/v4.3.1/ForgeQuest-v4.3.1.apk",
+  "notes": "• Export your training history: the share button on the History screen makes one file with every workout, set, effort tag, note, score, bodyweight and measurement, ready to send to Gemini or another AI coach."
 }
