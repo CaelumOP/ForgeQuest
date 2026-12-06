@@ -479,6 +479,10 @@
     <string name="backup_restore_failed">Couldn\'t restore that backup.</string>
     <string name="backup_share_subject">ForgeQuest backup</string>
     <string name="backup_share_title">Save your backup</string>
+    <string name="cd_export_history">Export history for an AI coach</string>
+    <string name="hist_export_subject">ForgeQuest training history</string>
+    <string name="hist_export_title">Send your training history</string>
+    <string name="hist_export_failed">Couldn\'t create the history file. Try again.</string>
     <string name="profile_default_name">Athlete</string>
     <string name="profile_rank_line">Rank %1$s · %2$s · Level %3$d</string>
     <string name="profile_xp_line">%1$d / %2$d XP to level %3$d</string>

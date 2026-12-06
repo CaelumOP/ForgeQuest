@@ -556,6 +556,10 @@
     <string name="backup_restore_failed">تعذّر استرجاع هذه النسخة.</string>
     <string name="backup_share_subject">نسخة احتياطية من ForgeQuest</string>
     <string name="backup_share_title">حفظ نسختك الاحتياطية</string>
+    <string name="cd_export_history">تصدير السجل إلى مدرب ذكاء اصطناعي</string>
+    <string name="hist_export_subject">سجل تمارين ForgeQuest</string>
+    <string name="hist_export_title">إرسال سجل تمارينك</string>
+    <string name="hist_export_failed">تعذّر إنشاء ملف السجل. أعد المحاولة.</string>
     <string name="profile_default_name">الرياضي</string>
     <string name="profile_rank_line">الرتبة %1$s · %2$s · المستوى %3$d</string>
     <string name="profile_xp_line">%1$d من %2$d نقطة خبرة للمستوى %3$d</string>

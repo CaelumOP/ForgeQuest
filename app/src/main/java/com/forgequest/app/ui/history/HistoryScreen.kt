@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -118,6 +119,41 @@ class HistoryViewModel(val app: AppContainer) : ViewModel() {
         app.workouts.deleteSession(session.id)
         undo.offer(app.str(R.string.food_removed, com.forgequest.app.data.seed.StarterPlans.displayTitle(session.title))) { app.workouts.restoreSession(session, sets) }
     }
+
+    /** The finished Markdown file, waiting for the share sheet; set back to null once it opened. */
+    val exportUri = kotlinx.coroutines.flow.MutableStateFlow<android.net.Uri?>(null)
+    val exportFailed = kotlinx.coroutines.flow.MutableStateFlow(false)
+    private var exporting = false
+
+    /** Writes the whole journal (workouts, sets, scores, bodyweight, measurements) as Markdown for an AI coach. */
+    fun exportHistory() {
+        val snap = snapshot.value ?: return
+        if (exporting) return
+        exporting = true
+        viewModelScope.launch {
+            try {
+                exportUri.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val today = LocalDate.now()
+                    val text = com.forgequest.app.data.export.HistoryExport.markdown(
+                        sessions = snap.sessions, doneSets = snap.doneSets, exercises = snap.exercises,
+                        scores = app.workouts.scores(snap), weights = snap.weights,
+                        measurements = app.db.bodyMeasurements().all(), unit = unit.value, today = today,
+                        titleOf = com.forgequest.app.data.seed.StarterPlans::displayTitle,
+                    )
+                    val dir = java.io.File(app.appContext.cacheDir, "export").apply { mkdirs() }
+                    dir.listFiles().orEmpty().filter { it.name.startsWith("forgequest-history-") }.forEach { it.delete() }
+                    val file = java.io.File(dir, com.forgequest.app.data.export.HistoryExport.fileName(today)).apply { writeText(text) }
+                    androidx.core.content.FileProvider.getUriForFile(app.appContext, "${app.appContext.packageName}.files", file)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                exportFailed.value = true
+            } finally {
+                exporting = false
+            }
+        }
+    }
 }
 
 /** The journal: a feed of weeks, newest first, each opening into its days and workouts (like Google Fit's journal). */
@@ -138,6 +174,26 @@ fun HistoryScreen(nav: NavHostController) {
     val thisWeek = LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(firstDay))
     val open = remember { androidx.compose.runtime.mutableStateMapOf<LocalDate, Boolean>() }
     UndoSnackbarEffect(vm.undo, SnackbarDuration.Long)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val exportUri by vm.exportUri.collectAsState()
+    LaunchedEffect(exportUri) {
+        exportUri?.let { uri ->
+            // text/plain, not text/markdown: AI chat apps (Gemini included) list themselves for plain text files.
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                .putExtra(android.content.Intent.EXTRA_SUBJECT, context.getString(R.string.hist_export_subject))
+                .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            send.clipData = android.content.ClipData.newRawUri(null, uri)
+            runCatching { context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.hist_export_title))) }
+            vm.exportUri.value = null
+        }
+    }
+    val exportFailed by vm.exportFailed.collectAsState()
+    val snackbar = LocalSnackbar.current
+    val failedText = stringResource(R.string.hist_export_failed)
+    LaunchedEffect(exportFailed) {
+        if (exportFailed) { vm.exportFailed.value = false; snackbar.showSnackbar(failedText) }
+    }
 
     Column(Modifier.fillMaxSize().background(c.background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -148,6 +204,11 @@ fun HistoryScreen(nav: NavHostController) {
                     pluralStringResource(R.plurals.backup_workouts, s.sessions.size, s.sessions.size),
                     style = MaterialTheme.typography.bodySmall, color = c.textSecondary,
                 )
+            }
+            if (s.sessions.isNotEmpty()) {
+                IconButton(onClick = vm::exportHistory) {
+                    Icon(Icons.Rounded.Share, contentDescription = stringResource(R.string.cd_export_history), tint = c.teal)
+                }
             }
         }
         if (s.sessions.isEmpty()) {
